@@ -1,5 +1,3 @@
-// views/documentos/widgets/documentos_grid.dart
-
 import 'package:flutter/material.dart';
 import 'package:liturgia_gestao_web/controllers/documentos_controller.dart';
 import 'package:liturgia_gestao_web/models/documento_model.dart';
@@ -8,10 +6,13 @@ import 'package:liturgia_gestao_web/views/documentos/widgets/documentos_grid_ite
 class DocumentosGrid extends StatefulWidget {
   final DocumentosController controller;
   final Function(DocumentoModel) onVerDocumento;
+  final Function(DocumentoModel) onEditarDocumento;
+
   const DocumentosGrid({
     super.key,
     required this.controller,
     required this.onVerDocumento,
+    required this.onEditarDocumento,
   });
 
   @override
@@ -20,6 +21,9 @@ class DocumentosGrid extends StatefulWidget {
 
 class _DocumentosGridState extends State<DocumentosGrid> {
   final ScrollController _scrollController = ScrollController();
+
+  DocumentoModel? documentoSelecionado;
+  bool mostrarFormularioEdicao = false;
 
   @override
   void initState() {
@@ -74,20 +78,19 @@ class _DocumentosGridState extends State<DocumentosGrid> {
                       try {
                         widget.controller.documentos.clear();
                         // Se o controller tem reset de paginação, chama:
-                        if (widget.controller is dynamic &&
-                            widget.controller.resetPagination != null) {
-                          try {
-                            await widget.controller.resetPagination();
-                          } catch (_) {}
-                        }
+                        try {
+                          await widget.controller.resetPagination();
+                        } catch (_) {}
                         await widget.controller.carregarPagina();
                       } catch (e) {
                         debugPrint('Erro ao recarregar documentos: $e');
                       }
 
-                      if (mounted)
+                      if (mounted) {
                         setState(() {}); // garante rebuild local do Grid
+                      }
                     },
+                    onEditarDocumento: widget.onEditarDocumento,
                   );
                 },
               ),

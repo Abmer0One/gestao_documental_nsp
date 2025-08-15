@@ -7,7 +7,6 @@ import 'package:liturgia_gestao_web/views/documentos/widgets/search_field.dart';
 
 class DocumentosHeader extends StatefulWidget {
   final DocumentosController controller;
-
   const DocumentosHeader({super.key, required this.controller});
 
   @override

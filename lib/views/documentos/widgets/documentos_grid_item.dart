@@ -2,18 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:liturgia_gestao_web/models/documento_model.dart';
 import 'package:liturgia_gestao_web/services/document_service.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class DocumentosGridItem extends StatelessWidget {
   final DocumentoModel documentoModel;
   final void Function(DocumentoModel)? onVerDocumento;
   final Future<void> Function()? onDocumentoEliminado;
+  final void Function(DocumentoModel)? onEditarDocumento;
 
   DocumentosGridItem({
     super.key,
     required this.documentoModel,
     this.onVerDocumento,
     this.onDocumentoEliminado,
+    this.onEditarDocumento,
   });
   final DocumentoService _documentoService = DocumentoService();
 
@@ -179,6 +180,12 @@ class DocumentosGridItem extends StatelessWidget {
           Wrap(
             spacing: 6,
             children: [
+              IconButton(
+                icon: const Icon(Icons.edit, color: Colors.orange),
+                tooltip: 'Editar',
+                onPressed: () => onEditarDocumento?.call(documentoModel),
+              ),
+
               IconButton(
                 icon: const Icon(Icons.visibility, color: Colors.blueGrey),
                 tooltip: 'Ver',

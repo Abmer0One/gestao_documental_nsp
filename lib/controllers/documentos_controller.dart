@@ -8,7 +8,6 @@ import '../models/documento_model.dart';
 class DocumentosController extends ChangeNotifier {
   List<DocumentoModel> _documentos = [];
   List<DocumentoModel> get documentos => _documentos;
-
   final DocumentoService _documentoService = DocumentoService();
 
   bool _carregando = false;
@@ -21,8 +20,6 @@ class DocumentosController extends ChangeNotifier {
 
   bool get temPaginaAnterior => paginaAtual > 0;
   bool get temProximaPagina => temMais;
-
-  final DocumentoService _service = DocumentoService();
 
   List<DocumentoModel> _todosDocumentos = [];
 
@@ -40,9 +37,6 @@ class DocumentosController extends ChangeNotifier {
       (_dataInicio != null && _dataFim != null)
           ? DateTimeRange(start: _dataInicio!, end: _dataFim!)
           : null;
-
-  int _paginaAtual = 0;
-  int _limite = 4;
 
   final DocumentoService service = DocumentoService();
   DocumentoModel? ultimoDocumento;
@@ -316,5 +310,79 @@ class DocumentosController extends ChangeNotifier {
     );
 
     await _documentoService.salvarDocumento(doc);
+  }
+
+  Future<void> atualizarDocumento({
+    required DocumentoModel original, // ⬅️ passe o doc antigo
+    required String id,
+    required String titulo,
+    String? categoria,
+    String? subcategoria,
+    String? descricao,
+    DateTime? data,
+    String? palavraChave,
+    String? grupo,
+    String? autor,
+    String? permissoes,
+    String? observacoes,
+    PlatformFile? ficheiro,
+  }) async {
+    // Começa com os valores atuais (para não sobrescrever com null)
+    String? url = original.urlArquivo;
+    String? nome = original.nomeArquivo;
+    String? tipo = original.tipoFicheiro;
+    String? cloudinaryPublicId = original.cloudinaryPublicId;
+
+    // Se for selecionado um novo ficheiro, faz upload e SUBSTITUI os campos
+    if (ficheiro != null) {
+      nome = ficheiro.name;
+      tipo = ficheiro.extension;
+
+      if (kIsWeb) {
+        final bytes = ficheiro.bytes;
+        if (bytes != null) {
+          final response = await _documentoService.uploadToImageKit(
+            bytes,
+            nome,
+          );
+          url = response['secure_url'];
+          cloudinaryPublicId = response['file_id'];
+        }
+      } else {
+        final path = ficheiro.path;
+        if (path != null) {
+          final file = io.File(path);
+          final fileBytes = await file.readAsBytes();
+          final response = await _documentoService.uploadToImageKit(
+            fileBytes,
+            nome,
+          );
+          url = response['secure_url'];
+          cloudinaryPublicId = response['file_id'];
+        }
+      }
+    }
+
+    final docAtualizado = DocumentoModel(
+      id: id,
+      titulo: titulo,
+      categoria: categoria,
+      subcategoria: subcategoria,
+      descricao: descricao,
+      data: data,
+      palavraChave: palavraChave,
+      grupo: grupo,
+      autor: autor,
+      permissoes: permissoes,
+      observacoes: observacoes,
+      urlArquivo: url, // mantém antigo se não houve upload
+      nomeArquivo: nome, // idem
+      tipoFicheiro: tipo, // idem
+      cloudinaryPublicId: cloudinaryPublicId, // idem
+    );
+
+    await _documentoService.atualizarDocumentoFirestore(docAtualizado);
+    await resetPagination();
+    await carregarPagina();
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liturgia_gestao_web/controllers/documentos_controller.dart';
 import 'package:liturgia_gestao_web/models/categoria_documento.dart';
 import 'package:liturgia_gestao_web/models/documento_model.dart';
+import 'package:liturgia_gestao_web/views/documentos/form/documento_edit_form.dart';
 import 'package:liturgia_gestao_web/views/documentos/form/documento_form.dart';
 import 'package:liturgia_gestao_web/views/documentos/widgets/documentos_detalhes.dart';
 import 'package:liturgia_gestao_web/views/documentos/widgets/documentos_grid.dart';
@@ -22,6 +23,7 @@ class _DocumentosViewState extends State<DocumentosView> {
   CategoriaDocumento? categoriaSelecionada;
   String termoPesquisa = '';
   bool mostrarFormulario = false;
+  bool mostrarFormularioEdicao = false;
   final ScrollController _scrollController = ScrollController();
 
   final DocumentosController _controller = DocumentosController();
@@ -106,6 +108,17 @@ class _DocumentosViewState extends State<DocumentosView> {
                   // Aqui o conteúdo depende do estado
                   if (mostrarFormulario)
                     DocumentoForm()
+                  else if (mostrarFormularioEdicao &&
+                      documentoSelecionado != null)
+                    DocumentoEditForm(
+                      documento: documentoSelecionado!,
+                      onCancel: () {
+                        setState(() {
+                          mostrarFormularioEdicao = false;
+                          documentoSelecionado = null;
+                        });
+                      },
+                    )
                   else if (documentoSelecionado != null)
                     DocumentoDetalhesPage(
                       documento: documentoSelecionado!,
@@ -125,6 +138,12 @@ class _DocumentosViewState extends State<DocumentosView> {
                         onVerDocumento: (doc) {
                           setState(() {
                             documentoSelecionado = doc;
+                          });
+                        },
+                        onEditarDocumento: (doc) {
+                          setState(() {
+                            documentoSelecionado = doc;
+                            mostrarFormularioEdicao = true;
                           });
                         },
                       ),

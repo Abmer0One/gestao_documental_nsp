@@ -13,7 +13,6 @@ class DocumentoService {
   final String _apiSecret = 'nW5rp6Wpj-z9u1MXj4b7Mbgl6w4';
   final String cloudName = 'dxr4vydp2';
   final String uploadPreset = 'docs_upload';
-
   final privateApiKey = 'private_B3nZeTjUl5NQ7G/QoNIaLZkGPhk=';
 
   // ✅ Upload via Flutter Web (com Uint8List) - MANTIDO
@@ -133,7 +132,7 @@ class DocumentoService {
   }) async {
     Query query = _collection.orderBy('data', descending: true).limit(limite);
 
-    if (ultimoDocumento != null && ultimoDocumento.id != null) {
+    if (ultimoDocumento != null) {
       final ultimoSnapshot = await _collection.doc(ultimoDocumento.id).get();
       if (ultimoSnapshot.exists) {
         query = query.startAfterDocument(ultimoSnapshot);
@@ -181,5 +180,24 @@ class DocumentoService {
       print('Erro ao verificar documento no Cloudinary: $e');
       return false;
     }
+  }
+
+  Future<void> atualizarDocumentoFirestore(DocumentoModel documento) async {
+    await _firestore.collection('documentos').doc(documento.id).update({
+      'titulo': documento.titulo,
+      'categoria': documento.categoria,
+      'subcategoria': documento.subcategoria,
+      'descricao': documento.descricao,
+      'data': documento.data?.toIso8601String(),
+      'palavraChave': documento.palavraChave,
+      'grupo': documento.grupo,
+      'autor': documento.autor,
+      'permissoes': documento.permissoes,
+      'observacoes': documento.observacoes,
+      'urlArquivo': documento.urlArquivo,
+      'nomeArquivo': documento.nomeArquivo,
+      'tipoFicheiro': documento.tipoFicheiro,
+      'cloudinaryPublicId': documento.cloudinaryPublicId,
+    });
   }
 }

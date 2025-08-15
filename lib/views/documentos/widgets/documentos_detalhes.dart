@@ -65,66 +65,6 @@ class DocumentoDetalhesPage extends StatelessWidget {
   }
 
   /// ✅ MÉTODO CORRIGIDO: Baixar Documento
-  Future<void> _baixarDocumento(BuildContext context) async {
-    final url = documento.urlArquivo;
-    debugPrint('Tentando baixar URL: $url');
-
-    if (url == null || url.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('URL do documento não disponível.')),
-      );
-      return;
-    }
-
-    try {
-      if (kIsWeb) {
-        // Configurar URL para forçar download no Cloudinary
-        String downloadUrl = url;
-
-        // Adicionar parâmetros do Cloudinary para forçar download
-        if (url.contains('?')) {
-          downloadUrl = '$url&fl_attachment=true';
-        } else {
-          downloadUrl = '$url?fl_attachment=true';
-        }
-
-        // Método mais robusto para download no Flutter Web
-        try {
-          // Primeiro método: usar AnchorElement
-          final anchor =
-              html.AnchorElement(href: downloadUrl)
-                ..setAttribute('download', documento.nomeArquivo ?? 'documento')
-                ..setAttribute('target', '_blank')
-                ..style.display = 'none';
-
-          html.document.body?.children.add(anchor);
-          anchor.click();
-          html.document.body?.children.remove(anchor);
-
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Download iniciado')));
-        } catch (e) {
-          // Método alternativo: abrir em nova aba
-          debugPrint('Método AnchorElement falhou, tentando window.open: $e');
-          html.window.open(downloadUrl, '_blank');
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Download aberto em nova aba')),
-          );
-        }
-      } else {
-        // Para plataformas móveis (futuro)
-        final uri = Uri.parse(url);
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-    } catch (e) {
-      debugPrint('Erro ao baixar documento: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao baixar: ${e.toString()}')),
-      );
-    }
-  }
 
   const DocumentoDetalhesPage({
     Key? key,
@@ -160,7 +100,7 @@ class DocumentoDetalhesPage extends StatelessWidget {
                 child: BookInfoSection(
                   title: documento.titulo,
                   author: documento.autor ?? 'Desconhecido',
-                  publishedDate: documento.data.toString() ?? '',
+                  publishedDate: documento.data.toString(),
                 ),
               ),
             ],
